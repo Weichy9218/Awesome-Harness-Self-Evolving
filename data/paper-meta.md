@@ -1,14 +1,9 @@
-<!-- Generated scaffold: presentation metadata only. Classification fields live in
-     CORPUS-LEDGER.md (Tier A) and LITERATURE-DISCOVERY.md section 1 (Tier B). -->
-
 # Paper presentation metadata
 
-Bibliographic fields for the public reading list. This file carries **no**
-classification data: editable surface, proposal mechanism, and confirmation
-protocol are read from the ledger and the Tier B table, never from here.
-
-Regenerate with `python3 scripts/extract_paper_meta.py`. The script only fills
-fields that are still `TODO`; hand-written corrections are preserved.
+Bibliographic reference for the public reading list. This file records
+title, venue, code link, and provenance for each paper — it is **not** used
+by any build script. Edit the README files directly; use this table as a
+lookup when adding or verifying entries.
 
 | Field | Meaning |
 |---|---|
@@ -20,9 +15,9 @@ fields that are still `TODO`; hand-written corrections are preserved.
 
 | arXiv | Title | Venue | Code | Src | TL;DR |
 |---|---|---|---|---|---|
-| [2303.11366](https://arxiv.org/abs/2303.11366) | Reflexion: Language Agents with Verbal Reinforcement Learning | arXiv'23 | TODO | bib | TODO |
+| [2303.11366](https://arxiv.org/abs/2303.11366) | Reflexion: Language Agents with Verbal Reinforcement Learning | NeurIPS'23 | TODO | bib | TODO |
 | [2305.16291](https://arxiv.org/abs/2305.16291) | Voyager: An Open-Ended Embodied Agent with Large Language Models | arXiv'23 | TODO | bib | TODO |
-| [2308.10144](https://arxiv.org/abs/2308.10144) | ExpeL: LLM Agents Are Experiential Learners | arXiv'23 | TODO | bib | TODO |
+| [2308.10144](https://arxiv.org/abs/2308.10144) | ExpeL: LLM Agents Are Experiential Learners | AAAI'24 | TODO | bib | TODO |
 | [2504.07952](https://arxiv.org/abs/2504.07952) | Dynamic Cheatsheet: Test-Time Learning with Adaptive Memory | arXiv'25 | TODO | bib | TODO |
 | [2509.25140](https://arxiv.org/abs/2509.25140) | ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory | arXiv'25 | https://github.com/google-research/reasoning-bank | bib | TODO |
 | [2508.06433](https://arxiv.org/abs/2508.06433) | Memp: Exploring Agent Procedural Memory | arXiv'25 | https://github.com/zjunlp/MemP | bib | TODO |
@@ -32,7 +27,7 @@ fields that are still `TODO`; hand-written corrections are preserved.
 | [2605.09998](https://arxiv.org/abs/2605.09998) | Continual Harness: Online Adaptation for Self-Improving Foundation Agents | arXiv'26 | TODO | bib | TODO |
 | [2603.25158](https://arxiv.org/abs/2603.25158) | Trace2Skill: Distill Trajectory-Local Lessons into Transferable Agent Skills | arXiv'26 | TODO | bib | TODO |
 | [2211.01910](https://arxiv.org/abs/2211.01910) | Large Language Models Are Human-Level Prompt Engineers | arXiv'22 | TODO | bib | TODO |
-| [2309.03409](https://arxiv.org/abs/2309.03409) | Large Language Models as Optimizers | arXiv'23 | https://github.com/google-deepmind/opro | bib | TODO |
+| [2309.03409](https://arxiv.org/abs/2309.03409) | Large Language Models as Optimizers | ICLR'24 | https://github.com/google-deepmind/opro | bib | TODO |
 | [2309.16797](https://arxiv.org/abs/2309.16797) | Promptbreeder: Self-Referential Self-Improvement via Prompt Evolution | arXiv'23 | TODO | bib | TODO |
 | [2406.11695](https://arxiv.org/abs/2406.11695) | Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs | arXiv'24 | TODO | bib | TODO |
 | [2408.08435](https://arxiv.org/abs/2408.08435) | Automated Design of Agentic Systems | arXiv'24 | TODO | bib | TODO |
@@ -43,9 +38,9 @@ fields that are still `TODO`; hand-written corrections are preserved.
 | [2511.23473](https://arxiv.org/abs/2511.23473) | ThetaEvolve: Test-time Learning on Open Problems | arXiv'25 | https://github.com/ypwang61/ThetaEvolve | bib | TODO |
 | [2506.13131](https://arxiv.org/abs/2506.13131) | AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery | arXiv'25 | TODO | bib | TODO |
 | [2509.19349](https://arxiv.org/abs/2509.19349) | ShinkaEvolve: Towards Open-Ended and Sample-Efficient Program Evolution | arXiv'25 | TODO | bib | TODO |
-| [2505.22954](https://arxiv.org/abs/2505.22954) | Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents | arXiv'25 | TODO | bib | TODO |
+| [2505.22954](https://arxiv.org/abs/2505.22954) | Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents | arXiv'25 | https://github.com/jennyzzt/dgm | bib | TODO |
 | [2504.15228](https://arxiv.org/abs/2504.15228) | A Self-Improving Coding Agent | arXiv'25 | TODO | bib | TODO |
-| [2410.04444](https://arxiv.org/abs/2410.04444) | Gödel Agent: A Self-Referential Agent Framework for Recursively Self-Improvement | arXiv'24 | TODO | bib | TODO |
+| [2410.04444](https://arxiv.org/abs/2410.04444) | Gödel Agent: A Self-Referential Agent Framework for Recursively Self-Improvement | ACL'25 | TODO | bib | TODO |
 | [2507.19457](https://arxiv.org/abs/2507.19457) | GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning | arXiv'25 | https://github.com/gepa-ai/gepa | bib | TODO |
 | [2605.24539](https://arxiv.org/abs/2605.24539) | DemoEvolve: Overcoming Sparse Feedback in Agentic Harness Evolution with Demonstrations | arXiv'26 | TODO | bib | TODO |
 | [2606.13317](https://arxiv.org/abs/2606.13317) | SkillCAT: Contrastive, Assessment-Augmented and Topology-Aware Skill Self-Evolution for LLM Agents | arXiv'26 | TODO | bib | TODO |
@@ -72,3 +67,7 @@ fields that are still `TODO`; hand-written corrections are preserved.
 | [2605.18747](https://arxiv.org/abs/2605.18747) | Code as Agent Harness: Toward Executable, Verifiable, and Stateful Agent Systems | arXiv'26 | TODO | bib | Organizes code as an executable, verifiable, stateful substrate; a scope and architecture anchor, not single-system mechanism evidence. |
 | [2605.30621](https://arxiv.org/abs/2605.30621) | Harness Updating Is Not Harness Benefit: Disentangling Evolution Capabilities in Self-Evolving LLM Agents | arXiv'26 | https://github.com/A-EVO-Lab/a-evolve/tree/release/harness-evolution | pdf | Disentangles the ability to update from the ability to benefit from updating; an analysis paper bearing directly on attribution. |
 | [2608.08311](https://arxiv.org/abs/2608.08311) | Ouroboros: A Self-Developing Frontier Coding Agent with Reviewed Core Evolution | arXiv'26 | TODO | pdf | Reviewed core evolution with governance and recovery layers; L3 or L4 depending on the variant, so no level is chosen here. |
+| [2608.07545](https://arxiv.org/abs/2608.07545) | DarwinX: Evolving Agent Harnesses Through Natural Selection | arXiv'26 | TODO | manual | Population-based harness evolution with a preserve-and-extend contract and a two-speed verifier gate; base model frozen throughout. |
+| [2606.14249](https://arxiv.org/abs/2606.14249) | HarnessX: A Composable, Adaptive, and Evolvable Agent Harness Foundry | arXiv'26 | TODO | manual | Typed processor pipelines as first-class harness objects evolved by an AEGIS meta-agent behind a deterministic gate; a GRPO co-evolution branch also updates model weights. |
+| [2608.05144](https://arxiv.org/abs/2608.05144) | Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks | arXiv'26 | https://github.com/lbx154/Argus | manual | Persistent fixed-model runtime whose memory, skills, tools, verifiers, and routing evolve behind role-separated review gates; longitudinal gains reported as observational. |
+| [2608.16393](https://arxiv.org/abs/2608.16393) | Security Assessment of DeepSeek Harness with A.I.G: Evaluating Resistance to Indirect Prompt Injection | arXiv'26 | TODO | arxiv | Third-party indirect-prompt-injection assessment of DeepSeek Harness; citable evidence for the harness's existence and architecture outline, not for its design claims. |
