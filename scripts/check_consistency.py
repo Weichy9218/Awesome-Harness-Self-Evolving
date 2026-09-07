@@ -1,119 +1,139 @@
 #!/usr/bin/env python3
-r"""Check that the reading list does not contradict itself.
-
-The catalogue and the field-level audit page were written at different times and
-against different scopes, which is exactly how they drift apart: a system can end
-up labelled `write-through` on one page and "no protocol recorded" on the other.
-The counts in the README are only worth anything if that cannot happen silently.
+"""Check that the paper list is internally consistent and traceable.
 
 Checks:
-  1. every counted (Tier A) entry has a protocol from the controlled vocabulary;
-  2. an entry with a row on the audit page agrees with the catalogue, when the
-     catalogue counts it at all;
-  3. an uncounted (Tier B) entry never has a protocol in papers.json;
-  4. the rendered README blocks are current with respect to papers.json.
+  1. No duplicate arXiv IDs within README.md
+  2. Every arXiv link points to a syntactically valid ID
+  3. README.md and README_zh.md have the same set of arXiv IDs
+  4. Every arXiv ID in README.md can be found in at least one of:
+     - CORPUS-LEDGER.md  (Tier A audited rows)
+     - LITERATURE-DISCOVERY.md  (Tier B table + discovery queues)
+  5. No broken markdown link syntax in paper entries
 
-Uncounted entries *may* appear on the audit page. That is not a contradiction:
-the snapshot is frozen while the companion survey is drafted, so a recent entry
-can be audited without being counted. The README says so explicitly.
-
-Exit status is non-zero when a check fails, so this can gate a commit.
+Exit non-zero on any failure so this can gate a commit.
 """
 
-from pathlib import Path
-import json
 import re
-import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "papers.json"
-AUDIT_PAGE = ROOT / "docs" / "audit-table.md"
+SURVEY_ROOT = ROOT.parent  # harness-evolution/
 
-PROTOCOLS = {"write-through", "search-time selection", "separated confirmation"}
+README_EN = ROOT / "README.md"
+README_ZH = ROOT / "README_zh.md"
+LEDGER = SURVEY_ROOT / "CORPUS-LEDGER.md"
+DISCOVERY = SURVEY_ROOT / "LITERATURE-DISCOVERY.md"
+
+ARXIV_URL_RE = re.compile(r"arxiv\.org/abs/(\d{4}\.\d{4,5})")
+ARXIV_BARE_RE = re.compile(r"\b(\d{4}\.\d{4,5})\b")
+BLOG_LINK_RE = re.compile(r"\[\[(?:paper|code|blog)\]\]\(([^)]+)\)")
 
 
-def audit_page_protocols():
-    """arXiv ID -> the protocol(s) named in that row of the audit page."""
-    if not AUDIT_PAGE.exists():
-        return {}
-    body = AUDIT_PAGE.read_text().split("## Representative systems", 1)
-    if len(body) < 2:
-        return {}
-    found = {}
-    for line in body[1].split("\n##", 1)[0].splitlines():
-        if not line.startswith("| ["):
+def extract_arxiv_ids(text: str) -> list[str]:
+    return list(set(ARXIV_URL_RE.findall(text)) | set(ARXIV_BARE_RE.findall(text)))
+
+
+def extract_entry_ids(readme_text: str) -> list[str]:
+    ids = []
+    for line in readme_text.splitlines():
+        if line.startswith("- **"):
+            found = ARXIV_URL_RE.findall(line)
+            ids.extend(found)
+    return ids
+
+
+def check_duplicates(ids: list[str], source: str) -> list[str]:
+    seen = {}
+    problems = []
+    for arxiv_id in ids:
+        if arxiv_id in seen:
+            problems.append(f"Duplicate arXiv ID {arxiv_id} in {source}")
+        seen[arxiv_id] = True
+    return problems
+
+
+def check_link_syntax(text: str, source: str) -> list[str]:
+    problems = []
+    for i, line in enumerate(text.splitlines(), 1):
+        if not line.startswith("- **"):
             continue
-        cols = [c.strip() for c in line.split("|")[1:-1]]
-        pid = re.search(r"abs/(\d{4}\.\d{4,5})", cols[0])
-        if not pid:
-            continue
-        # A row may legitimately name two protocols for two code paths.
-        found[pid.group(1)] = set(re.findall(r"`([^`]+)`", cols[1])) & PROTOCOLS
-    return found
-
-
-def readme_blocks_are_current():
-    """Re-render into a scratch copy and compare, rather than trusting the file date."""
-    before = {name: (ROOT / name).read_bytes() for name in ("README.md", "README_zh.md")}
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "build_readme.py")],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        return [f"build_readme.py failed: {result.stderr.strip()}"]
-    stale = [name for name, content in before.items() if (ROOT / name).read_bytes() != content]
-    return [f"{name} was out of date and has been regenerated; commit it" for name in stale]
+        links = BLOG_LINK_RE.findall(line)
+        for url in links:
+            if url.startswith("http") and " " in url:
+                problems.append(f"{source}:{i}: URL contains space: {url}")
+            if url.startswith("http") and not (
+                url.startswith("https://") or url.startswith("http://")
+            ):
+                problems.append(f"{source}:{i}: malformed URL: {url}")
+    return problems
 
 
 def main() -> int:
-    if not DATA.exists():
-        print(f"ERROR: missing {DATA}", file=sys.stderr)
+    problems: list[str] = []
+
+    if not README_EN.exists():
+        problems.append(f"Missing {README_EN}")
+        print("\n".join(f"ERROR: {p}" for p in problems), file=sys.stderr)
         return 1
-    papers = json.loads(DATA.read_text())["papers"]
-    by_id = {p["arxiv"]: p for p in papers}
-    audited = audit_page_protocols()
 
-    problems = []
+    en_text = README_EN.read_text()
+    en_ids = extract_entry_ids(en_text)
 
-    for paper in papers:
-        if paper["tier"] == "A":
-            if paper.get("protocol") not in PROTOCOLS:
-                problems.append(
-                    f"{paper['name']} ({paper['arxiv']}) is counted but its protocol "
-                    f"{paper.get('protocol')!r} is not in the controlled vocabulary"
-                )
-        elif paper.get("protocol"):
-            problems.append(
-                f"{paper['name']} ({paper['arxiv']}) is uncounted but carries protocol "
-                f"{paper['protocol']!r}; an uncounted entry must not be counted implicitly"
-            )
+    # 1. Duplicates in English README
+    problems.extend(check_duplicates(en_ids, "README.md"))
 
-    for pid, page_protocols in audited.items():
-        paper = by_id.get(pid)
-        if paper is None:
-            problems.append(f"audit page row {pid} has no entry in the catalogue")
-            continue
-        if paper["tier"] != "A" or not page_protocols:
-            continue
-        if paper["protocol"] not in page_protocols:
-            problems.append(
-                f"{paper['name']} ({pid}): catalogue says {paper['protocol']!r}, "
-                f"audit page says {sorted(page_protocols)}"
-            )
+    # 2. Link syntax
+    problems.extend(check_link_syntax(en_text, "README.md"))
 
-    problems.extend(readme_blocks_are_current())
+    # 3. Bilingual sync
+    if README_ZH.exists():
+        zh_text = README_ZH.read_text()
+        zh_ids = extract_entry_ids(zh_text)
+        problems.extend(check_duplicates(zh_ids, "README_zh.md"))
+        problems.extend(check_link_syntax(zh_text, "README_zh.md"))
 
+        en_set, zh_set = set(en_ids), set(zh_ids)
+        for missing in sorted(en_set - zh_set):
+            problems.append(f"{missing} is in README.md but missing from README_zh.md")
+        for extra in sorted(zh_set - en_set):
+            problems.append(f"{extra} is in README_zh.md but missing from README.md")
+    else:
+        problems.append("README_zh.md not found")
+
+    # 4. Traceability to upstream sources
+    upstream_ids: set[str] = set()
+    for src in (LEDGER, DISCOVERY):
+        if src.exists():
+            upstream_ids.update(extract_arxiv_ids(src.read_text()))
+        else:
+            problems.append(f"Upstream source not found: {src.name}")
+
+    en_set = set(en_ids)
+    untraced = sorted(en_set - upstream_ids)
+    for arxiv_id in untraced:
+        problems.append(
+            f"{arxiv_id} is in README.md but not found in "
+            "CORPUS-LEDGER.md or LITERATURE-DISCOVERY.md"
+        )
+
+    # Report
     if problems:
         for p in problems:
             print(f"ERROR: {p}", file=sys.stderr)
         return 1
 
-    counted = sum(1 for p in papers if p["tier"] == "A")
-    cross = sum(1 for pid in audited if pid in by_id and by_id[pid]["tier"] != "A")
-    print(f"consistent: {len(papers)} entries, {counted} counted, {len(audited)} on the audit page")
-    print(f"  {cross} audit-page rows are deliberately uncounted (frozen snapshot)")
+    # Count non-blog entries (those with arXiv IDs)
+    blog_count = sum(
+        1
+        for line in en_text.splitlines()
+        if line.startswith("- **") and not ARXIV_URL_RE.search(line)
+    )
+    print(
+        f"Consistent: {len(en_ids)} papers + {blog_count} blog entries, "
+        f"no duplicates, bilingual sync OK, "
+        f"all traceable to upstream sources"
+    )
     return 0
 
 
