@@ -123,7 +123,7 @@ persistent evolution 的证据。`awaiting locator` 不提供虚构链接或出�
 | auto-research loop | CycleResearcher; AgentRxiv; Dolphin; NovelSeek; AI Co-scientist; ResearchAgent; Agent Laboratory; Autodata; FunSearch; AI Scientist | 已登记；待核对 | 先区分 one-shot pipeline、model-weight update 和 harness-state update，再决定 substrate 或 protocol tag。 |
 | auto-research loop | AutoResearchClaw | awaiting locator | 已有参考文献中的提及，但尚未登记正式 discovery 条目和 primary locator。 |
 | confirmation / security adjacent | Reveal; ScientistOne; Ouroboros; Beyond Static Sandboxing; Fault-Tolerant Sandboxing | 已登记；待核对 | 仅作为 confirmation、containment 或 recovery 的审计线索；不能替代 protocol claim 的 source attribution。 |
-| explicitly unregistered; no local locator | Argus | awaiting locator | 作者需补充正式引用、版本和 primary URL，之后才能进入 paper table 或 survey prose。 |
+| explicitly unregistered; no local locator | Argus | 已登记；待核对 | Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks（arXiv 2608.05144；github.com/microsoft/ArgusAgent）。2026-09-07 已登记；协议结论前需审计 durable project state、mission gate 与 reload 路径。 |
 <!-- END:BY-SURFACE -->
 
 ## 配套文档

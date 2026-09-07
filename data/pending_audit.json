@@ -66,9 +66,9 @@
   {
     "category": "explicitly unregistered; no local locator",
     "names": "Argus",
-    "status_en": "awaiting locator",
-    "status_zh": "awaiting locator",
-    "note_en": "The author must supply a formal citation, version, and primary URL before this name can enter a paper table or survey prose.",
-    "note_zh": "作者需补充正式引用、版本和 primary URL，之后才能进入 paper table 或 survey prose。"
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks (arXiv 2608.05144; github.com/microsoft/ArgusAgent). Registered 2026-09-07; audit the durable project state, mission gates, and reload path before any protocol claim.",
+    "note_zh": "Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks（arXiv 2608.05144；github.com/microsoft/ArgusAgent）。2026-09-07 已登记；协议结论前需审计 durable project state、mission gate 与 reload 路径。"
   }
 ]

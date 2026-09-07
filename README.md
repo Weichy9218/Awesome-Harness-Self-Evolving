@@ -126,7 +126,7 @@ evolution. Names marked `awaiting locator` have no fabricated link or source.
 | auto-research loop | CycleResearcher; AgentRxiv; Dolphin; NovelSeek; AI Co-scientist; ResearchAgent; Agent Laboratory; Autodata; FunSearch; AI Scientist | registered; verification pending | Separate one-shot pipelines, model-weight updates, and harness-state updates before assigning a substrate or protocol tag. |
 | auto-research loop | AutoResearchClaw | awaiting locator | A reference mention exists, but no formal discovery entry and primary locator have been registered. |
 | confirmation / security adjacent | Reveal; ScientistOne; Ouroboros; Beyond Static Sandboxing; Fault-Tolerant Sandboxing | registered; verification pending | Use these as confirmation, containment, or recovery audit leads; they do not replace source attribution for any protocol claim. |
-| explicitly unregistered; no local locator | Argus | awaiting locator | The author must supply a formal citation, version, and primary URL before this name can enter a paper table or survey prose. |
+| explicitly unregistered; no local locator | Argus | registered; verification pending | Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks (arXiv 2608.05144; github.com/microsoft/ArgusAgent). Registered 2026-09-07; audit the durable project state, mission gates, and reload path before any protocol claim. |
 <!-- END:BY-SURFACE -->
 
 ## Companion documents
