@@ -13,6 +13,7 @@ evolution records state that survives into later invocations.
 
 ## Contents
 
+- [How This List Is Organized](#how-this-list-is-organized)
 - [Scope Notes](#scope-notes)
 - [Reading Roadmap](#reading-roadmap)
 - [Instruction / Prompt Optimization](#instruction--prompt-optimization)
@@ -27,6 +28,28 @@ evolution records state that survives into later invocations.
 - [Surveys & Engineering Blogs](#surveys--engineering-blogs)
 
 ---
+
+## How This List Is Organized
+
+The method sections follow a single question: **what does the system
+persistently write?** An instruction, a memory or skill entry, a workflow
+graph, harness code, or the optimizer itself — the write object determines
+the search space, the side-effect surface, and how hard rollback is. The
+categories are descriptive, not a maturity ladder.
+
+When reading any paper here, three questions locate it quickly:
+
+1. **What persists?** Which artifact survives the current rollout and gets
+   reloaded by a later run — and which is runtime-only?
+2. **Who writes it?** An automated proposer, a search controller, or a
+   human-approved gate?
+3. **Can a test block the write?** Is a candidate committed directly, kept
+   because it scored highest on the optimization set, or held back until it
+   passes evaluation on data the proposal never saw? The three answers
+   support very different claims.
+
+The Evaluation, Safety, and Theory sections collect the infrastructure for
+question 3.
 
 ## Scope Notes
 
