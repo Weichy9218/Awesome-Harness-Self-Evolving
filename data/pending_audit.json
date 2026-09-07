@@ -1,0 +1,74 @@
+[
+  {
+    "category": "plugin/ecosystem, registry",
+    "names": "Alita; CodeMem; CORAL; Mem0; HarnessX; DeepSeek EIP/Cordis; MCP survey",
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Check whether the item is reusable state, transfer infrastructure, or a permission/evaluator constraint; do not infer persistent evolution from the name.",
+    "note_zh": "核对其属于可复用 state、transfer infrastructure，还是 permission/evaluator 约束；不能从名称推断 persistent evolution。"
+  },
+  {
+    "category": "resource-to-skill / context-to-harness",
+    "names": "SkillWeaver; MemSkill; MUSE-Autoskill; Evo-Harness; HarnessEvolve; Recursive Harness Self-Improvement; Hierarchical Self-Improvement; Adaptive Auto-Harness",
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Audit the primary object, reload path, candidate freeze, and promotion evidence; an abstract supports only a proposal-level description.",
+    "note_zh": "核对 primary object、reload、candidate freeze 和 promotion evidence；摘要只支持提出/报告层面的描述。"
+  },
+  {
+    "category": "3D / embodied skill",
+    "names": "SHAPER",
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Record environment modality first; do not infer a gate or rollback from the title or abstract.",
+    "note_zh": "先记录 environment modality；不能从标题或摘要推断 gate 或 rollback。"
+  },
+  {
+    "category": "3D / embodied skill",
+    "names": "3D-skillopt",
+    "status_en": "awaiting locator",
+    "status_zh": "awaiting locator",
+    "note_en": "No formal title, version, or primary URL is available in this workspace.",
+    "note_zh": "当前工作区没有正式题名、版本或 primary URL。"
+  },
+  {
+    "category": "GUI harness",
+    "names": "UI-Voyager; ClawBench",
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Treat GUI as an environment modality; ClawBench is primarily an evaluation environment and is not itself an evolution protocol.",
+    "note_zh": "GUI 是 environment modality；ClawBench 主要是评测环境，本身不是 evolution protocol。"
+  },
+  {
+    "category": "auto-research loop",
+    "names": "CycleResearcher; AgentRxiv; Dolphin; NovelSeek; AI Co-scientist; ResearchAgent; Agent Laboratory; Autodata; FunSearch; AI Scientist",
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Separate one-shot pipelines, model-weight updates, and harness-state updates before assigning a substrate or protocol tag.",
+    "note_zh": "先区分 one-shot pipeline、model-weight update 和 harness-state update，再决定 substrate 或 protocol tag。"
+  },
+  {
+    "category": "auto-research loop",
+    "names": "AutoResearchClaw",
+    "status_en": "awaiting locator",
+    "status_zh": "awaiting locator",
+    "note_en": "A reference mention exists, but no formal discovery entry and primary locator have been registered.",
+    "note_zh": "已有参考文献中的提及，但尚未登记正式 discovery 条目和 primary locator。"
+  },
+  {
+    "category": "confirmation / security adjacent",
+    "names": "Reveal; ScientistOne; Ouroboros; Beyond Static Sandboxing; Fault-Tolerant Sandboxing",
+    "status_en": "registered; verification pending",
+    "status_zh": "已登记；待核对",
+    "note_en": "Use these as confirmation, containment, or recovery audit leads; they do not replace source attribution for any protocol claim.",
+    "note_zh": "仅作为 confirmation、containment 或 recovery 的审计线索；不能替代 protocol claim 的 source attribution。"
+  },
+  {
+    "category": "explicitly unregistered; no local locator",
+    "names": "Argus",
+    "status_en": "awaiting locator",
+    "status_zh": "awaiting locator",
+    "note_en": "The author must supply a formal citation, version, and primary URL before this name can enter a paper table or survey prose.",
+    "note_zh": "作者需补充正式引用、版本和 primary URL，之后才能进入 paper table 或 survey prose。"
+  }
+]

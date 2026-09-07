@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-r"""Render the reading-list sections of README.md and README_zh.md.
+"""Render the survey-v7 reading list from committed data.
 
-Input is data/papers.json only. That file is exported from the survey's two
-corpus SSOTs (the audited ledger and the Tier B coverage table), so this script
-never decides what an entry's editable surface or confirmation protocol is -- it
-only decides how to display them.
-
-Everything between a `<!-- BEGIN:name -->` / `<!-- END:name -->` pair is
-replaced. Text outside those markers is hand-written and is left untouched.
-
-Rendered blocks: STATS, CATALOGUE, BY-SURFACE.
+The paper catalogue remains data-driven. This renderer reorganizes the legacy
+editable-surface field into the four substrate eras and adds cross-cutting
+transition/reuse columns without introducing a new corpus snapshot or counts.
+Pending discovery rows live in ``data/pending_audit.json`` and are rendered in
+the final section of both READMEs.
 """
 
 from pathlib import Path
@@ -19,241 +15,152 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "papers.json"
+PENDING = ROOT / "data" / "pending_audit.json"
 AUDIT_PAGE = ROOT / "docs" / "audit-table.md"
 AUDIT_ANCHOR = "docs/audit-table.md#representative-systems"
 TODO = "TODO"
 
-LEVEL_ORDER = ["L0", "L1", "L2", "L3", "L4", "L5", "—"]
+PROTOCOL_LABELS = {
+    "en": {"write-through": "write-through", "search-time selection": "search-time selection", "separated confirmation": "separated confirmation"},
+    "zh": {"write-through": "直写", "search-time selection": "搜索期选择", "separated confirmation": "分离确认"},
+}
 
-LEVEL_TITLES = {
+ERA_TITLES = {
     "en": {
-        "L0": "L0 · Instruction and prompt",
-        "L1": "L1 · Context, memory and skill",
-        "L2": "L2 · Workflow, graph and architecture",
-        "L3": "L3 · Harness and agent code",
-        "L4": "L4 · Improver, optimizer and context mechanism",
-        "L5": "L5 · Harness and model adaptation",
-        "—": "Unplaced · analysis and scope anchors",
+        "declarative_text": "Declarative text",
+        "memory_context_skill": "Memory, context, and skill",
+        "workflow_file_code": "Workflow, file, and code",
+        "plugin_ecosystem": "Plugin and ecosystem (emerging)",
+        "reference_lanes": "Reference lanes",
     },
     "zh": {
-        "L0": "L0 · 指令与 prompt",
-        "L1": "L1 · 上下文、记忆与 skill",
-        "L2": "L2 · workflow、图与架构",
-        "L3": "L3 · harness 与 agent 代码",
-        "L4": "L4 · improver、optimizer 与上下文机制",
-        "L5": "L5 · harness 与模型联合适配",
-        "—": "未定级 · 分析与范围锚点",
+        "declarative_text": "Declarative text：指令、prompt 与 demonstration",
+        "memory_context_skill": "Memory、context 与 skill",
+        "workflow_file_code": "Workflow、file 与 code",
+        "plugin_ecosystem": "Plugin 与 ecosystem（emerging）",
+        "reference_lanes": "Reference lanes",
     },
 }
 
-# Short display labels for the ledger's controlled write-authority vocabulary.
-PROPOSAL_LABELS = {
-    "automated proposer": "proposer",
-    "automated search controller": "search",
-    "automated co-learning loop": "co-learning",
-    "learned runtime policy": "runtime policy",
-    "recursive self-modifier": "self-modifier",
-}
-
-PROTOCOL_LABELS = {
-    "write-through": "✍️ write-through",
-    "search-time selection": "🔍 selection",
-    "separated confirmation": "✅ separated",
-}
-
-PROTOCOL_LABELS_ZH = {
-    "write-through": "✍️ 直写",
-    "search-time selection": "🔍 搜索期选择",
-    "separated confirmation": "✅ 分离确认",
-}
-
-STATS_TEXT = {
-    "en": (
-        "Counted snapshot at ledger revision `{rev}`: **{a}** entries carry all six audited "
-        "fields and are counted below. A further **{b}** are coverage entries that sit "
-        "outside the frozen snapshot, so no protocol is counted for them — some do have "
-        "per-field notes, linked as `audit` in the catalogue.\n\n"
-        "| Confirmation protocol | Meaning | Entries |\n|---|---|---:|\n"
-        "| ✍️ write-through | the candidate enters persistent state with no candidate-level blocking evaluation | {wt} |\n"
-        "| 🔍 selection | candidates are ranked or retained using the same data that proposed them | {st} |\n"
-        "| ✅ separated | the candidate is fixed before a separate evaluation that can block promotion | {sc} |\n"
-        "| — not counted | coverage entry outside the frozen snapshot; no protocol is counted | {nb} |\n\n"
-        "> The scarcity of ✅ is the point of this list. Proposal mechanisms are common; "
-        "candidate-level independent confirmation is not. A protocol field is only filled "
-        "when a primary source establishes it — never inferred from a system's level, "
-        "benchmark, or use of the word \"validation\"."
-    ),
-    "zh": (
-        "Ledger revision `{rev}` 的计数快照：**{a}** 条填满六个审计字段并计入下表；另有 **{b}** 条覆盖条目"
-        "位于冻结快照之外，不计入任何协议——其中部分已有逐字段记录，在大表中以 `audit` 链接标出。\n\n"
-        "| 状态转移协议 | 含义 | 条目数 |\n|---|---|---:|\n"
-        "| ✍️ 直写 | 候选进入持久状态，没有候选级的阻断性评估 | {wt} |\n"
-        "| 🔍 搜索期选择 | 用提出候选的同一批数据对候选排序或保留 | {st} |\n"
-        "| ✅ 分离确认 | 候选先固定，再由一次可阻断晋级的独立评估裁决 | {sc} |\n"
-        "| — 不计入 | 冻结快照之外的覆盖条目；不计入任何协议 | {nb} |\n\n"
-        "> ✅ 的稀缺正是本清单要说明的事。提出机制很常见，候选级的独立确认并不常见。"
-        "协议字段只在 primary source 能确立时才填写——绝不从层级、benchmark 或论文里出现"
-        "\"validation\" 一词反推。"
-    ),
-}
+LEVEL_ORDER = {"L0": 0, "L1": 1, "L2": 2, "L3": 3, "L4": 4, "L5": 5, "—": 6}
 
 
 def audited_ids():
-    """arXiv identifiers that have a row on the field-level audit page.
-
-    This is a documentation cross-reference, not classification: several entries
-    outside the counted snapshot still have per-field audit notes there, and a
-    reader should be able to find them.
-    """
     if not AUDIT_PAGE.exists():
         return set()
     body = AUDIT_PAGE.read_text().split("## Representative systems", 1)
     if len(body) < 2:
         return set()
-    return set(re.findall(r"abs/(\d{4}\.\d{4,5})", body[1].split("\n##", 1)[0]))
+    section = body[1].split("\n##", 1)[0]
+    return set(re.findall(r"abs/(\d{4}\.\d{4,5})", section))
 
 
 AUDITED = audited_ids()
 
 
-def level_key(paper):
-    """Sort by editable surface, then audited entries before coverage entries."""
-    base = paper["level"].rstrip("†‡")
-    order = LEVEL_ORDER.index(base) if base in LEVEL_ORDER else len(LEVEL_ORDER)
-    return (order, 0 if paper["tier"] == "A" else 1, paper.get("cid") or paper["arxiv"])
+def base_level(paper):
+    return paper["level"].rstrip("†‡")
+
+
+def era_for(paper):
+    """Map the preserved legacy surface to the v7 substrate backbone."""
+    level = base_level(paper)
+    if level == "L0":
+        return "declarative_text"
+    if level == "L1":
+        return "memory_context_skill"
+    if level in {"L2", "L3", "L4"}:
+        return "workflow_file_code"
+    return "reference_lanes"
 
 
 def headline(paper):
-    """`**Name** - [Full title](url)`, collapsing to just the linked name while the
-    title is still TODO so that the short name is not printed twice."""
-    name = f"**{paper['name']}**{tier_mark(paper)}"
-    if paper["title"] == TODO:
+    name = f"**{paper['name']}**"
+    if paper.get("title", TODO) == TODO:
         return f"[{name}]({paper['url']})"
     return f"{name} · [{paper['title']}]({paper['url']})"
 
 
 def links_cell(paper):
-    cells = [f"[abs]({paper['url']})"]
-    if paper["code"] != TODO:
-        cells.append(f"[code]({paper['code']})")
+    links = [f"[abs]({paper['url']})"]
+    if paper.get("code", TODO) != TODO:
+        links.append(f"[code]({paper['code']})")
     if paper["arxiv"] in AUDITED:
-        cells.append(f"[audit]({AUDIT_ANCHOR})")
-    return " ".join(cells)
+        links.append(f"[audit]({AUDIT_ANCHOR})")
+    return " ".join(links)
 
 
-def tier_mark(paper):
-    return "" if paper["tier"] == "A" else " ᴮ"
-
-
-def protocol_cell(paper, lang):
+def transition_cell(paper, lang):
     if paper["tier"] == "B":
-        return "—"
-    table = PROTOCOL_LABELS if lang == "en" else PROTOCOL_LABELS_ZH
-    return table.get(paper["protocol"], paper["protocol"])
+        return "not protocol-audited"
+    return PROTOCOL_LABELS[lang].get(paper.get("protocol", ""), "U")
 
 
-def proposal_cell(paper):
-    if paper["tier"] == "B":
-        return "—"
-    return PROPOSAL_LABELS.get(paper["proposal"], paper["proposal"])
+def reuse_cell(_paper, lang):
+    # The new reuse fields await the ledger migration; U is intentional.
+    return "U × U (pending migration)" if lang == "en" else "U × U（待 field migration）"
 
 
-def render_stats(payload, lang):
-    counts = {p: 0 for p in PROTOCOL_LABELS}
-    not_audited = 0
-    for paper in payload["papers"]:
-        if paper["tier"] == "B":
-            not_audited += 1
-        else:
-            counts[paper["protocol"]] = counts.get(paper["protocol"], 0) + 1
-    return STATS_TEXT[lang].format(
-        rev=payload["ledger_revision"],
-        a=payload["tier_a_count"],
-        b=payload["tier_b_count"],
-        wt=counts["write-through"],
-        st=counts["search-time selection"],
-        sc=counts["separated confirmation"],
-        nb=not_audited,
+def render_stats(_payload, lang):
+    if lang == "en":
+        return (
+            "Cross-cutting tags are shown beside each title. **State-transition semantics** "
+            "use `write-through`, `search-time selection`, or `separated confirmation` only "
+            "when the committed record supplies that audit field; coverage entries remain "
+            "`not protocol-audited`. **Reuse reach** is `time horizon × scope`; both values "
+            "are `U` here until the survey's field-migration revision. These labels describe "
+            "audit fields, not quality or maturity."
+        )
+    return (
+        "横向标签显示在每个标题旁。**state-transition semantics** 只有在现有记录提供审计字段时才使用 "
+        "`write-through`、`search-time selection` 或 `separated confirmation`；覆盖条目保留 "
+        "`not protocol-audited`。**reuse reach** 采用 `time horizon × scope`，在 survey 完成 field migration "
+        "前两项均记为 `U`。这些标签是审计字段，不表示质量或成熟度。"
     )
 
 
 def render_catalogue(payload, lang):
     head = (
-        "| Paper | Venue | Surface | Proposal | Protocol | Links |\n|---|---|---|---|---|---|"
+        "| Paper | Venue | State-transition semantics | Reuse reach (time × scope) | Links |\n|---|---|---|---|---|"
         if lang == "en"
-        else "| 论文 | 出处 | 编辑面 | 提出机制 | 协议 | 链接 |\n|---|---|---|---|---|---|"
+        else "| 论文 | 出处 | state-transition semantics | reuse reach（time × scope） | 链接 |\n|---|---|---|---|---|"
     )
-    rows = [head]
-    for paper in sorted(payload["papers"], key=level_key):
-        rows.append(
-            f"| {headline(paper)} | {paper['venue']} | {paper['level']} "
-            f"| {proposal_cell(paper)} | {protocol_cell(paper, lang)} | {links_cell(paper)} |"
-        )
+    era_keys = ("declarative_text", "memory_context_skill", "workflow_file_code", "plugin_ecosystem", "reference_lanes")
+    groups = {key: [] for key in era_keys}
+    for paper in sorted(payload["papers"], key=lambda p: (era_keys.index(era_for(p)), LEVEL_ORDER.get(base_level(p), 99), p.get("cid") or p["arxiv"])):
+        groups[era_for(paper)].append(paper)
+
+    rows = []
+    for era in era_keys:
+        if era == "plugin_ecosystem":
+            rows.extend([f"\n### {ERA_TITLES[lang][era]}", "", "Pending discovery candidates are listed below; no paper is promoted into this era before registration and protocol audit." if lang == "en" else "待审计候选列在下方；完成登记和 protocol audit 前，不将论文纳入本分区。"])
+            continue
+        if not groups[era]:
+            continue
+        rows.extend([f"\n### {ERA_TITLES[lang][era]}", ""])
+        if era == "declarative_text":
+            label = "Prompt-optimization antecedents — historical antecedents pending audit" if lang == "en" else "Prompt-optimization antecedents——historical antecedents，待审计"
+            rows.extend([f"**{label}**", ""])
+        rows.append(head)
+        for paper in groups[era]:
+            rows.append(
+                f"| {headline(paper)} | {paper['venue']} | {transition_cell(paper, lang)} "
+                f"| {reuse_cell(paper, lang)} | {links_cell(paper)} |"
+            )
     return "\n".join(rows)
 
 
-# Tier B notes are written for the survey and cite its section numbers. Those
-# references are meaningless in the public list, so they are dropped on render
-# rather than duplicated out of the upstream table.
-SURVEY_SECTION_REF = re.compile(r"\s*§[0-9.]+\s*")
-
-
-CJK_PUNCT = "；，。：、！？"
-
-
-def public_note(note):
-    """Drop the survey cross-reference and repair the whitespace it leaves behind."""
-    text = re.sub(r"\s+", " ", SURVEY_SECTION_REF.sub(" ", note)).strip()
-    text = re.sub(f"(?<=[{CJK_PUNCT}]) ", "", text)
-    if text and text[-1] not in CJK_PUNCT + ".":
-        text += "。"
-    return text
-
-
-def summary_line(paper, lang):
-    """Hand-written TL;DR when present, otherwise a sentence built from audited fields.
-
-    The TL;DR in paper-meta.md is English, so it overrides only the English list; the
-    Chinese list falls back to the Tier B note, which is written in Chinese.
-    """
-    if lang == "en" and paper.get("tldr", TODO) != TODO:
-        return paper["tldr"]
-    if paper["tier"] == "B":
-        if lang == "zh":
-            return public_note(paper.get("note", ""))
-        return "Coverage entry; outside the counted snapshot."
-    if lang == "zh":
-        return (
-            f"持久化 {paper['persistence']}；{paper['proposal']} 以 "
-            f"{paper['granularity']} 粒度写入；协议为 {paper['protocol']}。"
-        )
-    return (
-        f"Persists {paper['persistence']}; {paper['proposal']} writes at "
-        f"{paper['granularity']} granularity; {paper['protocol']}."
-    )
-
-
-def render_by_surface(payload, lang):
-    groups = {}
-    for paper in sorted(payload["papers"], key=level_key):
-        groups.setdefault(paper["level"].rstrip("†‡"), []).append(paper)
-
-    blocks = []
-    for level in LEVEL_ORDER:
-        if level not in groups:
-            continue
-        blocks.append(f"### {LEVEL_TITLES[lang][level]}\n")
-        for paper in groups[level]:
-            marks = paper["level"][len(level):]
-            badge = f" `{paper['venue']}`"
-            proto = "" if paper["tier"] == "B" else f" `{protocol_cell(paper, lang)}`"
-            code = f" · [code]({paper['code']})" if paper["code"] != TODO else ""
-            blocks.append(
-                f"- {headline(paper)}{marks}{badge}{proto}{code}<br>"
-                f"  {summary_line(paper, lang)}"
-            )
-        blocks.append("")
-    return "\n".join(blocks).rstrip()
+def render_pending(lang):
+    records = json.loads(PENDING.read_text()) if PENDING.exists() else []
+    if lang == "en":
+        rows = ["| Category | Names | Registration status | Audit note |", "|---|---|---|---|"]
+        for row in records:
+            rows.append(f"| {row['category']} | {row['names']} | {row['status_en']} | {row['note_en']} |")
+    else:
+        rows = ["| 类别 | 名称 | 登记状态 | 审计备注 |", "|---|---|---|---|"]
+        for row in records:
+            rows.append(f"| {row['category']} | {row['names']} | {row['status_zh']} | {row['note_zh']} |")
+    return "\n".join(rows)
 
 
 def splice(text, name, body, path):
@@ -265,22 +172,19 @@ def splice(text, name, body, path):
     return f"{head}{begin}\n{body}\n{end}{tail}"
 
 
-def main() -> int:
+def main():
     if not DATA.exists():
-        print(f"ERROR: missing {DATA}; run export_awesome_data.py first", file=sys.stderr)
+        print(f"ERROR: missing {DATA}", file=sys.stderr)
         return 1
     payload = json.loads(DATA.read_text())
-
     for lang, filename in (("en", "README.md"), ("zh", "README_zh.md")):
         path = ROOT / filename
         text = path.read_text()
         text = splice(text, "STATS", render_stats(payload, lang), path)
         text = splice(text, "CATALOGUE", render_catalogue(payload, lang), path)
-        text = splice(text, "BY-SURFACE", render_by_surface(payload, lang), path)
+        text = splice(text, "BY-SURFACE", render_pending(lang), path)
         path.write_text(text)
-        print(f"rendered 3 blocks into {filename}")
-
-    print(f"  {len(payload['papers'])} entries at ledger revision {payload['ledger_revision']}")
+        print(f"rendered v7 blocks into {filename}")
     return 0
 
 
