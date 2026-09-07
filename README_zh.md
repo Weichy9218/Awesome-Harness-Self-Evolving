@@ -15,15 +15,17 @@
 - [本清单的组织方式](#本清单的组织方式)
 - [收录范围说明](#收录范围说明)
 - [入门路线图](#入门路线图)
-- [指令 / Prompt 优化](#指令--prompt-优化)
-- [上下文、记忆与技能](#上下文记忆与技能)
-- [工作流与拓扑](#工作流与拓扑)
-- [可执行 Harness 代码](#可执行-harness-代码)
-- [优化器 / Meta-level](#优化器--meta-level)
-- [模型–Harness 联合 (边界)](#模型harness-联合-边界)
-- [安全与失败分析](#安全与失败分析)
-- [评估与 Benchmark](#评估与-benchmark)
 - [理论与分析](#理论与分析)
+- [演化对象](#演化对象)
+  - [指令 / Prompt 优化](#指令--prompt-优化)
+  - [上下文、记忆与技能](#上下文记忆与技能)
+  - [工作流与拓扑](#工作流与拓扑)
+  - [可执行 Harness 代码](#可执行-harness-代码)
+  - [优化器 / Meta-level](#优化器--meta-level)
+  - [模型–Harness 联合 (边界)](#模型harness-联合-边界)
+- [评估与验证](#评估与验证)
+  - [评估与 Benchmark](#评估与-benchmark)
+  - [安全与失败分析](#安全与失败分析)
 - [综述与工程博客](#综述与工程博客)
 
 ---
@@ -43,7 +45,9 @@
    还是必须在提议过程从未见过的数据上通过评估才能写入？三种答案能支持的结论
    截然不同。
 
-评估、安全与理论三个分区收集的正是第三个问题所需的基础设施。
+全清单分三大部分：**理论与分析**（前置）提供这三个问题背后的统计与优化视角；
+**演化对象**是清单主体，按第一个问题组织方法类文献；**评估与验证**收集第三个
+问题所需的基础设施。综述与工程博客收尾。
 
 ## 收录范围说明
 
@@ -76,7 +80,34 @@
 
 ---
 
-## 指令 / Prompt 优化
+## 理论与分析
+
+*建议先读：三个阅读问题背后的统计框架（holdout 复用、稳定性、自适应数据分析）
+与零阶优化对应关系。*
+
+- **The Ladder** — A Reliable Leaderboard for Machine Learning Competitions. ICML'15. [[paper]](https://arxiv.org/abs/1502.04585)
+- **Reusable Holdout** — Generalization in Adaptive Data Analysis and Holdout Reuse. NeurIPS'15. [[paper]](https://arxiv.org/abs/1506.02629)
+- **Train Faster, Generalize Better** — Stability of Stochastic Gradient Descent. ICML'16. [[paper]](https://arxiv.org/abs/1509.01240)
+- **PAC-Bayes for Prompts** — Understanding Prompt Engineering May Not Require Rethinking Generalization. arXiv'23. [[paper]](https://arxiv.org/abs/2310.03957)
+- **ZOPO** — Localized Zeroth-Order Prompt Optimization. arXiv'24. [[paper]](https://arxiv.org/abs/2403.02993)
+- **Statistical Limits** — On The Statistical Limits of Self-Improving Agents. TMLR'26. [[paper]](https://arxiv.org/abs/2510.04399)
+- **AdaEvolve** — Adaptive LLM Driven Zeroth-Order Optimization. arXiv'26. [[paper]](https://arxiv.org/abs/2602.20133)
+- **GAMBLe** — Don't Gamble, GAMBLe: An Analytical Framework for AI-Driven Research Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2606.02863)
+- **Mutation Without Variation** — Convergence Dynamics in LLM-Driven Program Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2606.05408)
+- **What Fits Doesn't Overfit** — Compression and Generalization in ML Research Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.11045)
+- **SEA** — Self-Evolving Agents with Anytime-Valid Certificates. arXiv'26. [[paper]](https://arxiv.org/abs/2607.00871)
+- **IMABO** — Bandits in Prod: Hyperparameter Optimization at Inference Time. arXiv'26. [[paper]](https://arxiv.org/abs/2609.01335)
+
+---
+
+## 演化对象
+
+*清单主体，按主要持久写入对象组织（第一个问题）。前四类承载了大部分文献；
+后两类刻意小、也刻意独立：优化器是可编辑面的自反端点——它是写入其他一切对象的
+机制本身；模型–Harness 联合更新标记的是冻结模型这一收录范围的边界。两者对组织
+问题的回答方式各不相同，都不是杂项收纳筐。*
+
+### 指令 / Prompt 优化
 
 *历史前身：单轮 prompt 搜索，建立了候选生成的基本模式，尚未实现跨任务持久演化。*
 
@@ -90,7 +121,7 @@
 - **MIPROv2** — Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs. arXiv'24. [[paper]](https://arxiv.org/abs/2406.11695)
 - **GEPA** — Reflective Prompt Evolution Can Outperform Reinforcement Learning. arXiv'25. [[paper]](https://arxiv.org/abs/2507.19457) [[code]](https://github.com/gepa-ai/gepa)
 
-## 上下文、记忆与技能
+### 上下文、记忆与技能
 
 *跨任务的记忆、经验库、工具库和技能集合，随调用不断积累。*
 
@@ -130,7 +161,7 @@
 - **Argus** — A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks. arXiv'26. [[paper]](https://arxiv.org/abs/2608.05144) [[code]](https://github.com/lbx154/Argus)
 - **MindMemOS** — A Portable and Self-Evolving Memory Operating Layer for AI Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2608.12428)
 
-## 工作流与拓扑
+### 工作流与拓扑
 
 *演化步骤序列、节点图和多 agent 角色结构。*
 
@@ -146,7 +177,7 @@
 - **Self-Organizing Agent Network** — LLM-based Workflow Automation. arXiv'25. [[paper]](https://arxiv.org/abs/2508.13732)
 - **Recursive MAS** — Recursive Multi-Agent Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2604.25917)
 
-## 可执行 Harness 代码
+### 可执行 Harness 代码
 
 *演化控制流、工具实现、middleware、agent 代码库和程序产物。*
 
@@ -182,7 +213,7 @@
 - **HarnessEvolve** — Learning from Reference Trajectories for Reliable Agent Self-Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2609.00829)
 - **HarnessDev** — Can LLMs Create and Evolve Their Own Agent Harness? arXiv'26. [[paper]](https://arxiv.org/abs/2609.01437)
 
-## 优化器 / Meta-level
+### 优化器 / Meta-level
 
 *演化优化或改进机制本身的系统。*
 
@@ -190,7 +221,7 @@
 - **Gödel Agent** — A Self-Referential Agent Framework for Recursively Self-Improvement. ACL'25. [[paper]](https://arxiv.org/abs/2410.04444)
 - **Hyperagents** — Hyperagents. arXiv'26. [[paper]](https://arxiv.org/abs/2603.19461)
 
-## 模型–Harness 联合 (边界)
+### 模型–Harness 联合 (边界)
 
 *同时更新模型权重与 harness 状态的系统，作为边界参照收录。*
 
@@ -199,22 +230,12 @@
 - **EvoHarness-RL** — Learning Self-Evolving Runtime Harness for Long-Horizon LLM Agents. COLM'26. [[paper]](https://arxiv.org/abs/2608.05446)
 - **SafeEvolve** — Harness-Policy Co-Evolution from Agent Experience for Safety Alignment. arXiv'26. [[paper]](https://arxiv.org/abs/2609.02786)
 
-## 安全与失败分析
+## 评估与验证
 
-*Harness 自演化中的安全风险、失败归因与治理机制。*
+*一次更新凭什么被确认、又可能怎么出错——第三个问题所需的 benchmark、
+leaderboard 完整性以及失败与安全分析。*
 
-- **Reward Hacking** — Defining and Characterizing Reward Hacking. NeurIPS'22. [[paper]](https://arxiv.org/abs/2209.13085)
-- **Reward Overoptimization** — Scaling Laws for Reward Model Overoptimization. ICML'23. [[paper]](https://arxiv.org/abs/2210.10760)
-- **Sycophancy to Subterfuge** — Investigating Reward-Tampering in Large Language Models. arXiv'24. [[paper]](https://arxiv.org/abs/2406.10162)
-- **Why Do MAS Fail** — Why Do Multi-Agent LLM Systems Fail?. arXiv'25. [[paper]](https://arxiv.org/abs/2503.13657)
-- **Which Agent Causes Failures** — On Automated Failure Attribution of LLM Multi-Agent Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2505.00212)
-- **AgenTracer** — Who Is Inducing Failure in the LLM Agentic Systems?. arXiv'25. [[paper]](https://arxiv.org/abs/2509.03312)
-- **Where LLM Agents Fail** — Where LLM Agents Fail and How They can Learn From Failures. arXiv'25. [[paper]](https://arxiv.org/abs/2509.25370)
-- **Misevolution** — Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents. ICLR'26. [[paper]](https://arxiv.org/abs/2509.26354)
-- **Fault-Tolerant Sandboxing** — A Transactional Approach to Safe Autonomous Execution. arXiv'25. [[paper]](https://arxiv.org/abs/2512.12806)
-- **Beyond Static Sandboxing** — Learned Capability Governance for Autonomous AI Agents. NeurIPS'26. [[paper]](https://arxiv.org/abs/2604.11839)
-
-## 评估与 Benchmark
+### 评估与 Benchmark
 
 *度量 agent 和 harness 演化质量的 benchmark、leaderboard 与分析。*
 
@@ -235,22 +256,20 @@
 - **SEAGym** — An Evaluation Environment for Self-Evolving LLM Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.17546)
 - **EVOHARNESSBENCH** — Can Your Agents Keep Pace with an Evolving Harness? arXiv'26. [[paper]](https://arxiv.org/abs/2609.04280)
 
-## 理论与分析
+### 安全与失败分析
 
-*与 harness 演化相关的统计学基础框架、零阶优化对应关系和分析视角。*
+*Harness 自演化中的安全风险、失败归因与治理机制。*
 
-- **The Ladder** — A Reliable Leaderboard for Machine Learning Competitions. ICML'15. [[paper]](https://arxiv.org/abs/1502.04585)
-- **Reusable Holdout** — Generalization in Adaptive Data Analysis and Holdout Reuse. NeurIPS'15. [[paper]](https://arxiv.org/abs/1506.02629)
-- **Train Faster, Generalize Better** — Stability of Stochastic Gradient Descent. ICML'16. [[paper]](https://arxiv.org/abs/1509.01240)
-- **PAC-Bayes for Prompts** — Understanding Prompt Engineering May Not Require Rethinking Generalization. arXiv'23. [[paper]](https://arxiv.org/abs/2310.03957)
-- **ZOPO** — Localized Zeroth-Order Prompt Optimization. arXiv'24. [[paper]](https://arxiv.org/abs/2403.02993)
-- **Statistical Limits** — On The Statistical Limits of Self-Improving Agents. TMLR'26. [[paper]](https://arxiv.org/abs/2510.04399)
-- **AdaEvolve** — Adaptive LLM Driven Zeroth-Order Optimization. arXiv'26. [[paper]](https://arxiv.org/abs/2602.20133)
-- **GAMBLe** — Don't Gamble, GAMBLe: An Analytical Framework for AI-Driven Research Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2606.02863)
-- **Mutation Without Variation** — Convergence Dynamics in LLM-Driven Program Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2606.05408)
-- **What Fits Doesn't Overfit** — Compression and Generalization in ML Research Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.11045)
-- **SEA** — Self-Evolving Agents with Anytime-Valid Certificates. arXiv'26. [[paper]](https://arxiv.org/abs/2607.00871)
-- **IMABO** — Bandits in Prod: Hyperparameter Optimization at Inference Time. arXiv'26. [[paper]](https://arxiv.org/abs/2609.01335)
+- **Reward Hacking** — Defining and Characterizing Reward Hacking. NeurIPS'22. [[paper]](https://arxiv.org/abs/2209.13085)
+- **Reward Overoptimization** — Scaling Laws for Reward Model Overoptimization. ICML'23. [[paper]](https://arxiv.org/abs/2210.10760)
+- **Sycophancy to Subterfuge** — Investigating Reward-Tampering in Large Language Models. arXiv'24. [[paper]](https://arxiv.org/abs/2406.10162)
+- **Why Do MAS Fail** — Why Do Multi-Agent LLM Systems Fail?. arXiv'25. [[paper]](https://arxiv.org/abs/2503.13657)
+- **Which Agent Causes Failures** — On Automated Failure Attribution of LLM Multi-Agent Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2505.00212)
+- **AgenTracer** — Who Is Inducing Failure in the LLM Agentic Systems?. arXiv'25. [[paper]](https://arxiv.org/abs/2509.03312)
+- **Where LLM Agents Fail** — Where LLM Agents Fail and How They can Learn From Failures. arXiv'25. [[paper]](https://arxiv.org/abs/2509.25370)
+- **Misevolution** — Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents. ICLR'26. [[paper]](https://arxiv.org/abs/2509.26354)
+- **Fault-Tolerant Sandboxing** — A Transactional Approach to Safe Autonomous Execution. arXiv'25. [[paper]](https://arxiv.org/abs/2512.12806)
+- **Beyond Static Sandboxing** — Learned Capability Governance for Autonomous AI Agents. NeurIPS'26. [[paper]](https://arxiv.org/abs/2604.11839)
 
 ## 综述与工程博客
 

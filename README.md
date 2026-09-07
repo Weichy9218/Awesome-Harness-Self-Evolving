@@ -16,15 +16,17 @@ evolution records state that survives into later invocations.
 - [How This List Is Organized](#how-this-list-is-organized)
 - [Scope Notes](#scope-notes)
 - [Reading Roadmap](#reading-roadmap)
-- [Instruction / Prompt Optimization](#instruction--prompt-optimization)
-- [Context, Memory & Skill](#context-memory--skill)
-- [Workflow & Topology](#workflow--topology)
-- [Executable Harness Code](#executable-harness-code)
-- [Optimizer / Meta-level](#optimizer--meta-level)
-- [Joint Model–Harness (Boundary)](#joint-modelharness-boundary)
-- [Safety & Failure Analysis](#safety--failure-analysis)
-- [Evaluation & Benchmarks](#evaluation--benchmarks)
 - [Theory & Analysis](#theory--analysis)
+- [Evolution Objects](#evolution-objects)
+  - [Instruction / Prompt Optimization](#instruction--prompt-optimization)
+  - [Context, Memory & Skill](#context-memory--skill)
+  - [Workflow & Topology](#workflow--topology)
+  - [Executable Harness Code](#executable-harness-code)
+  - [Optimizer / Meta-level](#optimizer--meta-level)
+  - [Joint Model–Harness (Boundary)](#joint-modelharness-boundary)
+- [Evaluation & Validation](#evaluation--validation)
+  - [Evaluation & Benchmarks](#evaluation--benchmarks)
+  - [Safety & Failure Analysis](#safety--failure-analysis)
 - [Surveys & Engineering Blogs](#surveys--engineering-blogs)
 
 ---
@@ -48,8 +50,11 @@ When reading any paper here, three questions locate it quickly:
    passes evaluation on data the proposal never saw? The three answers
    support very different claims.
 
-The Evaluation, Safety, and Theory sections collect the infrastructure for
-question 3.
+The list runs in three parts. **Theory & Analysis** (up front) supplies the
+statistical and optimization lenses behind these questions. **Evolution
+Objects** — the body of the list — organizes methods by question 1.
+**Evaluation & Validation** collects the infrastructure for question 3.
+Surveys and engineering blogs close the list.
 
 ## Scope Notes
 
@@ -88,7 +93,38 @@ Start here for a quick orientation of the field:
 
 ---
 
-## Instruction / Prompt Optimization
+## Theory & Analysis
+
+*Read first: the statistical frameworks (holdout reuse, stability, adaptive
+data analysis) and zeroth-order optimization correspondences behind the three
+questions above.*
+
+- **The Ladder** — A Reliable Leaderboard for Machine Learning Competitions. ICML'15. [[paper]](https://arxiv.org/abs/1502.04585)
+- **Reusable Holdout** — Generalization in Adaptive Data Analysis and Holdout Reuse. NeurIPS'15. [[paper]](https://arxiv.org/abs/1506.02629)
+- **Train Faster, Generalize Better** — Stability of Stochastic Gradient Descent. ICML'16. [[paper]](https://arxiv.org/abs/1509.01240)
+- **PAC-Bayes for Prompts** — Understanding Prompt Engineering May Not Require Rethinking Generalization. arXiv'23. [[paper]](https://arxiv.org/abs/2310.03957)
+- **ZOPO** — Localized Zeroth-Order Prompt Optimization. arXiv'24. [[paper]](https://arxiv.org/abs/2403.02993)
+- **Statistical Limits** — On The Statistical Limits of Self-Improving Agents. TMLR'26. [[paper]](https://arxiv.org/abs/2510.04399)
+- **AdaEvolve** — Adaptive LLM Driven Zeroth-Order Optimization. arXiv'26. [[paper]](https://arxiv.org/abs/2602.20133)
+- **GAMBLe** — Don't Gamble, GAMBLe: An Analytical Framework for AI-Driven Research Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2606.02863)
+- **Mutation Without Variation** — Convergence Dynamics in LLM-Driven Program Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2606.05408)
+- **What Fits Doesn't Overfit** — Compression and Generalization in ML Research Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.11045)
+- **SEA** — Self-Evolving Agents with Anytime-Valid Certificates. arXiv'26. [[paper]](https://arxiv.org/abs/2607.00871)
+- **IMABO** — Bandits in Prod: Hyperparameter Optimization at Inference Time. arXiv'26. [[paper]](https://arxiv.org/abs/2609.01335)
+
+---
+
+## Evolution Objects
+
+*The body of the list, organized by the primary persistent write object
+(question 1). The first four categories carry most of the literature. The last
+two are deliberately small and deliberately separate: the optimizer is the
+reflexive endpoint of the editable surface — the mechanism that writes
+everything else — and joint model–harness updates mark the frozen-model scope
+boundary. Each answers the organizing question differently; neither is a
+leftover bucket.*
+
+### Instruction / Prompt Optimization
 
 *Historical predecessors: single-run prompt search that established candidate-generation patterns before cross-task persistent evolution.*
 
@@ -102,7 +138,7 @@ Start here for a quick orientation of the field:
 - **MIPROv2** — Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs. arXiv'24. [[paper]](https://arxiv.org/abs/2406.11695)
 - **GEPA** — Reflective Prompt Evolution Can Outperform Reinforcement Learning. arXiv'25. [[paper]](https://arxiv.org/abs/2507.19457) [[code]](https://github.com/gepa-ai/gepa)
 
-## Context, Memory & Skill
+### Context, Memory & Skill
 
 *Cross-task memory, experience libraries, tool libraries, and skill collections that grow across invocations.*
 
@@ -142,7 +178,7 @@ Start here for a quick orientation of the field:
 - **Argus** — A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks. arXiv'26. [[paper]](https://arxiv.org/abs/2608.05144) [[code]](https://github.com/lbx154/Argus)
 - **MindMemOS** — A Portable and Self-Evolving Memory Operating Layer for AI Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2608.12428)
 
-## Workflow & Topology
+### Workflow & Topology
 
 *Evolving step sequences, node graphs, and multi-agent role structures.*
 
@@ -158,7 +194,7 @@ Start here for a quick orientation of the field:
 - **Self-Organizing Agent Network** — LLM-based Workflow Automation. arXiv'25. [[paper]](https://arxiv.org/abs/2508.13732)
 - **Recursive MAS** — Recursive Multi-Agent Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2604.25917)
 
-## Executable Harness Code
+### Executable Harness Code
 
 *Evolving control flow, tool implementations, middleware, agent codebases, and program artifacts.*
 
@@ -194,7 +230,7 @@ Start here for a quick orientation of the field:
 - **HarnessEvolve** — Learning from Reference Trajectories for Reliable Agent Self-Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2609.00829)
 - **HarnessDev** — Can LLMs Create and Evolve Their Own Agent Harness? arXiv'26. [[paper]](https://arxiv.org/abs/2609.01437)
 
-## Optimizer / Meta-level
+### Optimizer / Meta-level
 
 *Systems that evolve the optimization or improvement mechanism itself.*
 
@@ -202,7 +238,7 @@ Start here for a quick orientation of the field:
 - **Gödel Agent** — A Self-Referential Agent Framework for Recursively Self-Improvement. ACL'25. [[paper]](https://arxiv.org/abs/2410.04444)
 - **Hyperagents** — Hyperagents. arXiv'26. [[paper]](https://arxiv.org/abs/2603.19461)
 
-## Joint Model–Harness (Boundary)
+### Joint Model–Harness (Boundary)
 
 *Systems that co-evolve model weights and harness state; included as boundary references.*
 
@@ -211,22 +247,12 @@ Start here for a quick orientation of the field:
 - **EvoHarness-RL** — Learning Self-Evolving Runtime Harness for Long-Horizon LLM Agents. COLM'26. [[paper]](https://arxiv.org/abs/2608.05446)
 - **SafeEvolve** — Harness-Policy Co-Evolution from Agent Experience for Safety Alignment. arXiv'26. [[paper]](https://arxiv.org/abs/2609.02786)
 
-## Safety & Failure Analysis
+## Evaluation & Validation
 
-*Safety risks, failure attribution, and governance mechanisms in harness self-evolution.*
+*How is an update confirmed, and what can go wrong — benchmarks, leaderboard
+integrity, and the failure and safety analyses behind question 3.*
 
-- **Reward Hacking** — Defining and Characterizing Reward Hacking. NeurIPS'22. [[paper]](https://arxiv.org/abs/2209.13085)
-- **Reward Overoptimization** — Scaling Laws for Reward Model Overoptimization. ICML'23. [[paper]](https://arxiv.org/abs/2210.10760)
-- **Sycophancy to Subterfuge** — Investigating Reward-Tampering in Large Language Models. arXiv'24. [[paper]](https://arxiv.org/abs/2406.10162)
-- **Why Do MAS Fail** — Why Do Multi-Agent LLM Systems Fail?. arXiv'25. [[paper]](https://arxiv.org/abs/2503.13657)
-- **Which Agent Causes Failures** — On Automated Failure Attribution of LLM Multi-Agent Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2505.00212)
-- **AgenTracer** — Who Is Inducing Failure in the LLM Agentic Systems?. arXiv'25. [[paper]](https://arxiv.org/abs/2509.03312)
-- **Where LLM Agents Fail** — Where LLM Agents Fail and How They can Learn From Failures. arXiv'25. [[paper]](https://arxiv.org/abs/2509.25370)
-- **Misevolution** — Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents. ICLR'26. [[paper]](https://arxiv.org/abs/2509.26354)
-- **Fault-Tolerant Sandboxing** — A Transactional Approach to Safe Autonomous Execution. arXiv'25. [[paper]](https://arxiv.org/abs/2512.12806)
-- **Beyond Static Sandboxing** — Learned Capability Governance for Autonomous AI Agents. NeurIPS'26. [[paper]](https://arxiv.org/abs/2604.11839)
-
-## Evaluation & Benchmarks
+### Evaluation & Benchmarks
 
 *Benchmarks, leaderboards, and analyses for measuring agent and harness evolution quality.*
 
@@ -247,22 +273,20 @@ Start here for a quick orientation of the field:
 - **SEAGym** — An Evaluation Environment for Self-Evolving LLM Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.17546)
 - **EVOHARNESSBENCH** — Can Your Agents Keep Pace with an Evolving Harness? arXiv'26. [[paper]](https://arxiv.org/abs/2609.04280)
 
-## Theory & Analysis
+### Safety & Failure Analysis
 
-*Foundational statistical frameworks, zeroth-order optimization correspondences, and analytical perspectives relevant to harness evolution.*
+*Safety risks, failure attribution, and governance mechanisms in harness self-evolution.*
 
-- **The Ladder** — A Reliable Leaderboard for Machine Learning Competitions. ICML'15. [[paper]](https://arxiv.org/abs/1502.04585)
-- **Reusable Holdout** — Generalization in Adaptive Data Analysis and Holdout Reuse. NeurIPS'15. [[paper]](https://arxiv.org/abs/1506.02629)
-- **Train Faster, Generalize Better** — Stability of Stochastic Gradient Descent. ICML'16. [[paper]](https://arxiv.org/abs/1509.01240)
-- **PAC-Bayes for Prompts** — Understanding Prompt Engineering May Not Require Rethinking Generalization. arXiv'23. [[paper]](https://arxiv.org/abs/2310.03957)
-- **ZOPO** — Localized Zeroth-Order Prompt Optimization. arXiv'24. [[paper]](https://arxiv.org/abs/2403.02993)
-- **Statistical Limits** — On The Statistical Limits of Self-Improving Agents. TMLR'26. [[paper]](https://arxiv.org/abs/2510.04399)
-- **AdaEvolve** — Adaptive LLM Driven Zeroth-Order Optimization. arXiv'26. [[paper]](https://arxiv.org/abs/2602.20133)
-- **GAMBLe** — Don't Gamble, GAMBLe: An Analytical Framework for AI-Driven Research Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2606.02863)
-- **Mutation Without Variation** — Convergence Dynamics in LLM-Driven Program Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2606.05408)
-- **What Fits Doesn't Overfit** — Compression and Generalization in ML Research Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.11045)
-- **SEA** — Self-Evolving Agents with Anytime-Valid Certificates. arXiv'26. [[paper]](https://arxiv.org/abs/2607.00871)
-- **IMABO** — Bandits in Prod: Hyperparameter Optimization at Inference Time. arXiv'26. [[paper]](https://arxiv.org/abs/2609.01335)
+- **Reward Hacking** — Defining and Characterizing Reward Hacking. NeurIPS'22. [[paper]](https://arxiv.org/abs/2209.13085)
+- **Reward Overoptimization** — Scaling Laws for Reward Model Overoptimization. ICML'23. [[paper]](https://arxiv.org/abs/2210.10760)
+- **Sycophancy to Subterfuge** — Investigating Reward-Tampering in Large Language Models. arXiv'24. [[paper]](https://arxiv.org/abs/2406.10162)
+- **Why Do MAS Fail** — Why Do Multi-Agent LLM Systems Fail?. arXiv'25. [[paper]](https://arxiv.org/abs/2503.13657)
+- **Which Agent Causes Failures** — On Automated Failure Attribution of LLM Multi-Agent Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2505.00212)
+- **AgenTracer** — Who Is Inducing Failure in the LLM Agentic Systems?. arXiv'25. [[paper]](https://arxiv.org/abs/2509.03312)
+- **Where LLM Agents Fail** — Where LLM Agents Fail and How They can Learn From Failures. arXiv'25. [[paper]](https://arxiv.org/abs/2509.25370)
+- **Misevolution** — Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents. ICLR'26. [[paper]](https://arxiv.org/abs/2509.26354)
+- **Fault-Tolerant Sandboxing** — A Transactional Approach to Safe Autonomous Execution. arXiv'25. [[paper]](https://arxiv.org/abs/2512.12806)
+- **Beyond Static Sandboxing** — Learned Capability Governance for Autonomous AI Agents. NeurIPS'26. [[paper]](https://arxiv.org/abs/2604.11839)
 
 ## Surveys & Engineering Blogs
 
