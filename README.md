@@ -13,15 +13,55 @@ evolution records state that survives into later invocations.
 
 ## Contents
 
+- [Scope Notes](#scope-notes)
+- [Reading Roadmap](#reading-roadmap)
 - [Instruction / Prompt Optimization](#instruction--prompt-optimization)
 - [Context, Memory & Skill](#context-memory--skill)
 - [Workflow & Topology](#workflow--topology)
 - [Executable Harness Code](#executable-harness-code)
 - [Optimizer / Meta-level](#optimizer--meta-level)
 - [Joint Model–Harness (Boundary)](#joint-modelharness-boundary)
+- [Safety & Failure Analysis](#safety--failure-analysis)
 - [Evaluation & Benchmarks](#evaluation--benchmarks)
 - [Theory & Analysis](#theory--analysis)
 - [Surveys & Engineering Blogs](#surveys--engineering-blogs)
+
+---
+
+## Scope Notes
+
+Three types of work are **deliberately excluded** from this list:
+
+1. **Runtime-only self-correction** (e.g., Self-Refine, Self-Debug) — corrections
+   are task outputs consumed within the same rollout; nothing persists for later
+   invocations.
+2. **Weight-only self-improvement** (e.g., SPIN, TTRL, Self-Rewarding LM) — the
+   base model itself is updated, violating the frozen-model premise.
+3. **Static agent frameworks** (e.g., ReAct, CodeAct, AutoGen) — these provide
+   agentic scaffolding but do not evolve it based on runtime feedback.
+
+Joint model–harness systems are included as boundary references in a dedicated
+section.
+
+## Reading Roadmap
+
+Start here for a quick orientation of the field:
+
+1. **Reflexion** (NeurIPS'23) — Introduces verbal reinforcement: the agent
+   reflects on failures and stores reflections for future trials.
+2. **Voyager** (arXiv'23) — Open-ended embodied agent that grows a persistent
+   skill library by composing verified programs.
+3. **DSPy** (ICLR'24) — Compiles declarative LLM programs into optimized
+   pipelines, automating prompt and demonstration selection.
+4. **ADAS** (arXiv'24) — Frames agent design itself as a search problem: a
+   meta-agent discovers novel agent architectures in code.
+5. **DGM** (arXiv'25) — Darwin Gödel Machine: agents rewrite their own code
+   through open-ended evolutionary self-improvement.
+6. **Harness Updating ≠ Harness Benefit** (arXiv'26) — Critical analysis
+   showing that the ability to update a harness and the ability to benefit
+   from updates are distinct capabilities.
+7. **Harness Engineering for Self-Improvement** (Lilian Weng, 2026) —
+   Engineering perspective on the harness ladder from instructions to code.
 
 ---
 
@@ -41,27 +81,36 @@ evolution records state that survives into later invocations.
 
 ## Context, Memory & Skill
 
-*Cross-task memory, experience libraries, and skill collections that grow across invocations.*
+*Cross-task memory, experience libraries, tool libraries, and skill collections that grow across invocations.*
 
 - **Reflexion** — Language Agents with Verbal Reinforcement Learning. NeurIPS'23. [[paper]](https://arxiv.org/abs/2303.11366)
+- **CREATOR** — Tool Creation for Disentangling Abstract and Concrete Reasoning of Large Language Models. EMNLP'23. [[paper]](https://arxiv.org/abs/2305.14318)
 - **Voyager** — An Open-Ended Embodied Agent with Large Language Models. arXiv'23. [[paper]](https://arxiv.org/abs/2305.16291)
 - **ExpeL** — LLM Agents Are Experiential Learners. AAAI'24. [[paper]](https://arxiv.org/abs/2308.10144)
+- **CRAFT** — Customizing LLMs by Creating and Retrieving from Specialized Toolsets. ICLR'24. [[paper]](https://arxiv.org/abs/2309.17428)
 - **AWM** — Agent Workflow Memory. arXiv'24. [[paper]](https://arxiv.org/abs/2409.07429)
-- **Dynamic Cheatsheet** — Test-Time Learning with Adaptive Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2504.07952)
 - **SkillWeaver** — Web Agents can Self-Improve by Discovering and Honing Skills. arXiv'25. [[paper]](https://arxiv.org/abs/2504.07079)
+- **Dynamic Cheatsheet** — Test-Time Learning with Adaptive Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2504.07952)
+- **Mem0** — Building Production-Ready AI Agents with Scalable Long-Term Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2504.19413)
 - **Memp** — Exploring Agent Procedural Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2508.06433) [[code]](https://github.com/zjunlp/MemP)
 - **ReasoningBank** — Scaling Agent Self-Evolving with Reasoning Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2509.25140) [[code]](https://github.com/google-research/reasoning-bank)
 - **ACE** — Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models. arXiv'25. [[paper]](https://arxiv.org/abs/2510.04618)
 - **MemAct** — Memory as Action: Autonomous Context Curation for Long-Horizon Agentic Tasks. arXiv'25. [[paper]](https://arxiv.org/abs/2510.12635)
 - **Evo-Memory** — Benchmarking LLM Agent Test-time Learning with Self-Evolving Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2511.20857)
+- **CodeMem** — Architecting Reproducible Agents via Dynamic MCP and Procedural Memory. arXiv'25. [[paper]](https://arxiv.org/abs/2512.15813)
 - **MemEvolve** — Meta-Evolution of Agent Memory Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2512.18746)
+- **MemGovern** — Enhancing Code Agents through Learning from Governed Human Experiences. arXiv'26. [[paper]](https://arxiv.org/abs/2601.06789)
 - **MCE** — Meta Context Engineering via Agentic Skill Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2601.21557)
 - **MemSkill** — Learning and Evolving Memory Skills for Self-Evolving Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2602.02474)
+- **SkillRL** — Evolving Agents via Recursive Skill-Augmented Reinforcement Learning. arXiv'26. [[paper]](https://arxiv.org/abs/2602.08234)
+- **Memex** — Scaling Long-Horizon LLM Agents via Indexed Experience Memory. arXiv'26. [[paper]](https://arxiv.org/abs/2603.04257)
+- **UI-Voyager** — A Self-Evolving GUI Agent Learning via Failed Experience. arXiv'26. [[paper]](https://arxiv.org/abs/2603.24533)
 - **Trace2Skill** — Distill Trajectory-Local Lessons into Transferable Agent Skills. arXiv'26. [[paper]](https://arxiv.org/abs/2603.25158)
 - **SkillForge** — Forging Domain-Specific, Self-Evolving Agent Skills in Cloud Technical Support. arXiv'26. [[paper]](https://arxiv.org/abs/2604.08618)
-- **MUSE-Autoskill** — Self-Evolving Agents via Skill Creation, Memory, Management, and Evaluation. arXiv'26. [[paper]](https://arxiv.org/abs/2605.27366)
 - **SkillOpt** — Executive Strategy for Self-Evolving Agent Skills. arXiv'26. [[paper]](https://arxiv.org/abs/2605.23904)
+- **MUSE-Autoskill** — Self-Evolving Agents via Skill Creation, Memory, Management, and Evaluation. arXiv'26. [[paper]](https://arxiv.org/abs/2605.27366)
 - **SkillAdaptor** — Self-Adapting Skills for LLM Agents from Trajectories. arXiv'26. [[paper]](https://arxiv.org/abs/2606.01311) [[code]](https://github.com/zjunlp/SkillAdaptor)
+- **FederatedSkill** — Federated Learning for Agentic Skill Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2606.03143)
 - **SkillCAT** — Contrastive, Assessment-Augmented and Topology-Aware Skill Self-Evolution for LLM Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.13317)
 - **SkillAudit** — Ground-Truth-Free Skill Evolution via Paired Trajectory Auditing. arXiv'26. [[paper]](https://arxiv.org/abs/2606.14239)
 - **Janus** — The Past Is Prologue: A Plug-in Controller for Selective Updates in Sequentially Evolving LLM Memory. arXiv'26. [[paper]](https://arxiv.org/abs/2606.31121)
@@ -75,6 +124,7 @@ evolution records state that survives into later invocations.
 *Evolving step sequences, node graphs, and multi-agent role structures.*
 
 - **GPTSwarm** — Language Agents as Optimizable Graphs. ICML'24. [[paper]](https://arxiv.org/abs/2402.16823) [[code]](https://github.com/metauto-ai/gptswarm)
+- **EvoAgent** — Towards Automatic Multi-Agent Generation via Evolutionary Algorithms. ACL'25. [[paper]](https://arxiv.org/abs/2406.14228)
 - **AFlow** — Automating Agentic Workflow Generation. arXiv'24. [[paper]](https://arxiv.org/abs/2410.10762) [[code]](https://github.com/FoundationAgents/AFlow)
 - **AgentSquare** — Automatic LLM Agent Search in Modular Design Space. arXiv'24. [[paper]](https://arxiv.org/abs/2410.06153) [[code]](https://github.com/tsinghua-fib-lab/AgentSquare)
 - **EvoMAC** — Self-Evolving Multi-Agent Collaboration Networks for Software Development. arXiv'24. [[paper]](https://arxiv.org/abs/2410.16946)
@@ -82,6 +132,8 @@ evolution records state that survives into later invocations.
 - **MASS** — Multi-Agent Design: Optimizing Agents with Better Prompts and Topologies. arXiv'25. [[paper]](https://arxiv.org/abs/2502.02533)
 - **ScoreFlow** — Mastering LLM Agent Workflows via Score-based Preference Optimization. arXiv'25. [[paper]](https://arxiv.org/abs/2502.04306) [[code]](https://github.com/Gen-Verse/ScoreFlow)
 - **FlowReasoner** — Reinforcing Query-Level Meta-Agents. arXiv'25. [[paper]](https://arxiv.org/abs/2504.15257) [[code]](https://github.com/sail-sg/FlowReasoner)
+- **Self-Organizing Agent Network** — LLM-based Workflow Automation. arXiv'25. [[paper]](https://arxiv.org/abs/2508.13732)
+- **Recursive MAS** — Recursive Multi-Agent Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2604.25917)
 
 ## Executable Harness Code
 
@@ -90,9 +142,12 @@ evolution records state that survives into later invocations.
 - **ELM** — Evolution through Large Models. arXiv'22. [[paper]](https://arxiv.org/abs/2206.08896)
 - **ADAS** — Automated Design of Agentic Systems. arXiv'24. [[paper]](https://arxiv.org/abs/2408.08435)
 - **SICA** — A Self-Improving Coding Agent. arXiv'25. [[paper]](https://arxiv.org/abs/2504.15228)
+- **SEW** — Self-Evolving Agentic Workflows for Automated Code Generation. arXiv'25. [[paper]](https://arxiv.org/abs/2505.18646)
+- **Alita** — Generalist Agent Enabling Scalable Agentic Reasoning with Minimal Predefinition and Maximal Self-Evolution. arXiv'25. [[paper]](https://arxiv.org/abs/2505.20286)
 - **DGM** — Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents. arXiv'25. [[paper]](https://arxiv.org/abs/2505.22954) [[code]](https://github.com/jennyzzt/dgm)
 - **ShinkaEvolve** — Towards Open-Ended and Sample-Efficient Program Evolution. arXiv'25. [[paper]](https://arxiv.org/abs/2509.19349)
 - **Huxley-Gödel Machine** — Human-Level Coding Agent Development by an Approximation of the Optimal Self-Improving Machine. arXiv'25. [[paper]](https://arxiv.org/abs/2510.21614)
+- **Live-SWE-agent** — Can Software Engineering Agents Self-Evolve on the Fly?. arXiv'25. [[paper]](https://arxiv.org/abs/2511.13646)
 - **ThetaEvolve** — Test-time Learning on Open Problems. arXiv'25. [[paper]](https://arxiv.org/abs/2511.23473) [[code]](https://github.com/ypwang61/ThetaEvolve)
 - **AlphaEvolve** — A Coding Agent for Scientific and Algorithmic Discovery. arXiv'25. [[paper]](https://arxiv.org/abs/2506.13131)
 - **GEA** — Group-Evolving Agents: Open-Ended Self-Improvement via Experience Sharing. arXiv'26. [[paper]](https://arxiv.org/abs/2602.04837)
@@ -122,6 +177,7 @@ evolution records state that survives into later invocations.
 
 - **STOP** — Self-Taught Optimizer: Recursively Self-Improving Code Generation. COLM'24. [[paper]](https://arxiv.org/abs/2310.02304)
 - **Gödel Agent** — A Self-Referential Agent Framework for Recursively Self-Improvement. ACL'25. [[paper]](https://arxiv.org/abs/2410.04444)
+- **Hyperagents** — Hyperagents. arXiv'26. [[paper]](https://arxiv.org/abs/2603.19461)
 
 ## Joint Model–Harness (Boundary)
 
@@ -129,31 +185,72 @@ evolution records state that survives into later invocations.
 
 - **SEAL** — Self-Adapting Language Models. arXiv'25. [[paper]](https://arxiv.org/abs/2506.10943)
 - **SIA** — Self Improving AI with Harness & Weight Updates. arXiv'26. [[paper]](https://arxiv.org/abs/2605.27276)
+- **EvoHarness-RL** — Learning Self-Evolving Runtime Harness for Long-Horizon LLM Agents. COLM'26. [[paper]](https://arxiv.org/abs/2608.05446)
 - **SafeEvolve** — Harness-Policy Co-Evolution from Agent Experience for Safety Alignment. arXiv'26. [[paper]](https://arxiv.org/abs/2609.02786)
+
+## Safety & Failure Analysis
+
+*Safety risks, failure attribution, and governance mechanisms in harness self-evolution.*
+
+- **Reward Hacking** — Defining and Characterizing Reward Hacking. NeurIPS'22. [[paper]](https://arxiv.org/abs/2209.13085)
+- **Reward Overoptimization** — Scaling Laws for Reward Model Overoptimization. ICML'23. [[paper]](https://arxiv.org/abs/2210.10760)
+- **Sycophancy to Subterfuge** — Investigating Reward-Tampering in Large Language Models. arXiv'24. [[paper]](https://arxiv.org/abs/2406.10162)
+- **Why Do MAS Fail** — Why Do Multi-Agent LLM Systems Fail?. arXiv'25. [[paper]](https://arxiv.org/abs/2503.13657)
+- **Which Agent Causes Failures** — On Automated Failure Attribution of LLM Multi-Agent Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2505.00212)
+- **AgenTracer** — Who Is Inducing Failure in the LLM Agentic Systems?. arXiv'25. [[paper]](https://arxiv.org/abs/2509.03312)
+- **Where LLM Agents Fail** — Where LLM Agents Fail and How They can Learn From Failures. arXiv'25. [[paper]](https://arxiv.org/abs/2509.25370)
+- **Misevolution** — Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents. ICLR'26. [[paper]](https://arxiv.org/abs/2509.26354)
+- **Fault-Tolerant Sandboxing** — A Transactional Approach to Safe Autonomous Execution. arXiv'25. [[paper]](https://arxiv.org/abs/2512.12806)
+- **Beyond Static Sandboxing** — Learned Capability Governance for Autonomous AI Agents. NeurIPS'26. [[paper]](https://arxiv.org/abs/2604.11839)
 
 ## Evaluation & Benchmarks
 
-*Frameworks and analyses for measuring harness evolution quality, trajectory attribution, and evaluation integrity.*
+*Benchmarks, leaderboards, and analyses for measuring agent and harness evolution quality.*
 
-- **Harness Updating ≠ Harness Benefit** — Disentangling Evolution Capabilities in Self-Evolving LLM Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2605.30621) [[code]](https://github.com/A-EVO-Lab/a-evolve/tree/release/harness-evolution)
+- **SWE-bench** — Can Language Models Resolve Real-World GitHub Issues?. ICLR'24. [[paper]](https://arxiv.org/abs/2310.06770)
+- **AI Agents That Matter** — AI Agents That Matter. arXiv'24. [[paper]](https://arxiv.org/abs/2407.01502)
+- **CORE-Bench** — Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark. arXiv'24. [[paper]](https://arxiv.org/abs/2409.11363)
+- **ScienceAgentBench** — Toward Rigorous Assessment of Language Agents for Data-Driven Scientific Discovery. ICLR'25. [[paper]](https://arxiv.org/abs/2410.05080)
+- **MLE-bench** — Evaluating Machine Learning Agents on Machine Learning Engineering. arXiv'24. [[paper]](https://arxiv.org/abs/2410.07095)
+- **AgentHarm** — A Benchmark for Measuring Harmfulness of LLM Agents. ICLR'25. [[paper]](https://arxiv.org/abs/2410.09024)
+- **RE-Bench** — Evaluating frontier AI R&D capabilities of language model agents against human experts. arXiv'24. [[paper]](https://arxiv.org/abs/2411.15114)
+- **Are Solved Issues Really Solved** — An Empirical Study on SWE-bench. arXiv'25. [[paper]](https://arxiv.org/abs/2503.15223)
+- **The Leaderboard Illusion** — The Leaderboard Illusion. arXiv'25. [[paper]](https://arxiv.org/abs/2504.20879)
+- **EXP-Bench** — Can AI Conduct AI Research Experiments?. arXiv'25. [[paper]](https://arxiv.org/abs/2505.24785)
+- **HAL** — Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation. arXiv'25. [[paper]](https://arxiv.org/abs/2510.11977)
+- **Terminal-Bench** — Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces. arXiv'26. [[paper]](https://arxiv.org/abs/2601.11868)
 - **EvoTrace** — What Do Evolutionary Coding Agents Evolve? arXiv'26. [[paper]](https://arxiv.org/abs/2605.20086)
+- **Harness Updating ≠ Harness Benefit** — Disentangling Evolution Capabilities in Self-Evolving LLM Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2605.30621) [[code]](https://github.com/A-EVO-Lab/a-evolve/tree/release/harness-evolution)
 - **SEAGym** — An Evaluation Environment for Self-Evolving LLM Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.17546)
 - **EVOHARNESSBENCH** — Can Your Agents Keep Pace with an Evolving Harness? arXiv'26. [[paper]](https://arxiv.org/abs/2609.04280)
 
 ## Theory & Analysis
 
-*Zeroth-order optimization correspondences, statistical perspectives, and analytical frameworks.*
+*Foundational statistical frameworks, zeroth-order optimization correspondences, and analytical perspectives relevant to harness evolution.*
 
+- **The Ladder** — A Reliable Leaderboard for Machine Learning Competitions. ICML'15. [[paper]](https://arxiv.org/abs/1502.04585)
+- **Reusable Holdout** — Generalization in Adaptive Data Analysis and Holdout Reuse. NeurIPS'15. [[paper]](https://arxiv.org/abs/1506.02629)
+- **Train Faster, Generalize Better** — Stability of Stochastic Gradient Descent. ICML'16. [[paper]](https://arxiv.org/abs/1509.01240)
+- **PAC-Bayes for Prompts** — Understanding Prompt Engineering May Not Require Rethinking Generalization. arXiv'23. [[paper]](https://arxiv.org/abs/2310.03957)
+- **ZOPO** — Localized Zeroth-Order Prompt Optimization. arXiv'24. [[paper]](https://arxiv.org/abs/2403.02993)
+- **Statistical Limits** — On The Statistical Limits of Self-Improving Agents. TMLR'26. [[paper]](https://arxiv.org/abs/2510.04399)
 - **AdaEvolve** — Adaptive LLM Driven Zeroth-Order Optimization. arXiv'26. [[paper]](https://arxiv.org/abs/2602.20133)
 - **GAMBLe** — Don't Gamble, GAMBLe: An Analytical Framework for AI-Driven Research Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2606.02863)
 - **Mutation Without Variation** — Convergence Dynamics in LLM-Driven Program Evolution. arXiv'26. [[paper]](https://arxiv.org/abs/2606.05408)
+- **What Fits Doesn't Overfit** — Compression and Generalization in ML Research Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2606.11045)
+- **SEA** — Self-Evolving Agents with Anytime-Valid Certificates. arXiv'26. [[paper]](https://arxiv.org/abs/2607.00871)
+- **IMABO** — Bandits in Prod: Hyperparameter Optimization at Inference Time. arXiv'26. [[paper]](https://arxiv.org/abs/2609.01335)
 
 ## Surveys & Engineering Blogs
 
 *Surveys, position papers, and engineering perspectives on harness architecture and self-evolution.*
 
 - **A Survey of Self-Evolving Agents** — What, When, How, and Where to Evolve on the Path to Artificial Super Intelligence. arXiv'25. [[paper]](https://arxiv.org/abs/2507.21046)
+- **Comprehensive Survey** — A Comprehensive Survey of Self-Evolving AI Agents: Bridging Foundation Models and Lifelong Agentic Systems. arXiv'25. [[paper]](https://arxiv.org/abs/2508.07407)
+- **Memory Mechanisms Survey** — A Survey of Agent Memory in the Second Half: Towards Self-Evolving and Long-Horizon Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2602.06052)
+- **Externalization Survey** — Externalization in LLM Agents: A Unified Review of Memory, Skills, Protocols and Harness Engineering. arXiv'26. [[paper]](https://arxiv.org/abs/2604.08224)
 - **Code as Agent Harness** — Toward Executable, Verifiable, and Stateful Agent Systems. arXiv'26. [[paper]](https://arxiv.org/abs/2605.18747)
+- **Self-Improvements Survey** — Self-Improvements in Modern Agentic Systems: A Survey. arXiv'26. [[paper]](https://arxiv.org/abs/2607.13104)
 - **DSH Security Assessment** — Evaluating Resistance to Indirect Prompt Injection (third-party assessment of DeepSeek Harness). arXiv'26. [[paper]](https://arxiv.org/abs/2608.16393)
 - **Harness Engineering** — Anatomy, Architecture, and Evolution of Coding Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2609.00006)
 - **Harness Engineering for Self-Improvement** — Lilian Weng, 2026. [[blog]](https://lilianweng.github.io/posts/2026-07-04-harness/)

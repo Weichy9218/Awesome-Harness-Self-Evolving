@@ -59,12 +59,13 @@ survey's evolution-object taxonomy:
 | Category | What evolves |
 |---|---|
 | Instruction / Prompt Optimization | Instruction text (historical predecessors) |
-| Context, Memory & Skill | Cross-task memory, experience, skill entries |
+| Context, Memory & Skill | Cross-task memory, experience, tool libraries, skill entries |
 | Workflow & Topology | Step sequences, node graphs, role structures |
 | Executable Harness Code | Control flow, tools, middleware, agent codebases |
 | Optimizer / Meta-level | The improvement mechanism itself |
 | Joint Model–Harness | Model weights + harness state (boundary references) |
-| Evaluation & Benchmarks | Evaluation frameworks and attribution analyses |
+| Safety & Failure Analysis | Risks, failure attribution, governance for evolution |
+| Evaluation & Benchmarks | Benchmarks, leaderboards, attribution analyses |
 | Theory & Analysis | ZO correspondences, statistical perspectives |
 | Surveys & Engineering Blogs | Surveys, position papers, engineering perspectives |
 
