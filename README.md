@@ -245,6 +245,7 @@ leftover bucket.*
 - **SEAL** — Self-Adapting Language Models. arXiv'25. [[paper]](https://arxiv.org/abs/2506.10943)
 - **SIA** — Self Improving AI with Harness & Weight Updates. arXiv'26. [[paper]](https://arxiv.org/abs/2605.27276)
 - **EvoHarness-RL** — Learning Self-Evolving Runtime Harness for Long-Horizon LLM Agents. COLM'26. [[paper]](https://arxiv.org/abs/2608.05446)
+- **HAT** — Training Agents to Evolve with Their Harness: TaoLive Digital Avatar Agent Technical Report. arXiv'26. [[paper]](https://arxiv.org/abs/2608.15763) — Training for changing harnesses, with frozen-weight evaluation of developer-reviewed edits.
 - **SafeEvolve** — Harness-Policy Co-Evolution from Agent Experience for Safety Alignment. arXiv'26. [[paper]](https://arxiv.org/abs/2609.02786)
 
 ## Evaluation & Validation
