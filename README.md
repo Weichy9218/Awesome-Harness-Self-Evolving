@@ -177,6 +177,7 @@ leftover bucket.*
 - **SESA** — Self-Play Meets Skill Evolution: Self-Evolving Search Agents that Pose, Solve, and Remember. arXiv'26. [[paper]](https://arxiv.org/abs/2607.29468)
 - **Argus** — A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks. arXiv'26. [[paper]](https://arxiv.org/abs/2608.05144) [[code]](https://github.com/lbx154/Argus)
 - **MindMemOS** — A Portable and Self-Evolving Memory Operating Layer for AI Agents. arXiv'26. [[paper]](https://arxiv.org/abs/2608.12428)
+- **MixUA** — Who Remembers What? Multi-Granularity Memory Extraction for Multi-User, Multi-Agent Interaction. arXiv'26. [[paper]](https://arxiv.org/abs/2611.10439)
 
 ### Workflow & Topology
 
